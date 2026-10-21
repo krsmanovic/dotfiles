@@ -8,7 +8,7 @@ BASH_LIBRARY_COMMON=/home/$DESKTOP_USER/lib/sh/common.sh
 SMB_CREDENTIALS_FILE="smb"
 SMB_SHARE_PATH="//smb.lan/cher"
 SMB_MOUNT_DIR="/mnt/smb"
-FSTAB_LINE_SMB="$SMB_SHARE_PATH    $SMB_MOUNT_DIR                cifs   credentials=$CREDENTIALS_DIR/$SMB_CREDENTIALS_FILE,nofail 0 0"
+FSTAB_LINE_SMB="$SMB_SHARE_PATH    $SMB_MOUNT_DIR                cifs   credentials=$CREDENTIALS_DIR/$SMB_CREDENTIALS_FILE,nofail,noserverino 0 0"
 FSTAB_LINE_GAMES="UUID=6214e21e-a726-4f65-850a-55a7b76c085c  /data/games             ext4   data=ordered                  0  2"
 FSTAB_LINE_EDU="UUID=7288d909-462e-4cbf-be8d-7005ea3f18a5  /data/edu               ext4   data=ordered                  0  2"
 FSTAB_LINE_BACKUP="UUID=0da89334-d5e1-4f9b-ae08-38bc6dc32fd9  /data/backup            ext4   user,data=ordered             0  2"
