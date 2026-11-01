@@ -83,3 +83,8 @@ rename_mp3_1 () {
     done
     unset IFS
 }
+
+remove_kde_icon_cache () {
+    rm -rf ~/.cache/icon-cache.kcache
+    rm -rf ~/.cache/ksycoca6*
+}
