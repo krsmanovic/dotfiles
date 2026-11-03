@@ -84,7 +84,15 @@ rename_mp3_1 () {
     unset IFS
 }
 
-remove_kde_icon_cache () {
+kde_remove_icon_cache () {
     rm -rf ~/.cache/icon-cache.kcache
     rm -rf ~/.cache/ksycoca6*
+}
+
+kde_find_desktop_files () {
+    if [ $# -eq 0 ]; then
+        echo "Plese provide search term."
+        return 1
+    fi
+    find /usr/share/applications $HOME/.local/share/applications -type f -iname "*$1*.desktop"
 }
