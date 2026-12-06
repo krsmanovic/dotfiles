@@ -22,14 +22,44 @@ show_disk_wait () {
 }
 
 show_os_age () {
-    birth_root=$(stat -c %W /)
-    time_curent=$(date +%s)
+    local mode_switch="default"
+    if [[ $# -gt 0 ]]; then
+        case "$1" in
+            --mode|-m)
+                mode_switch="$2"
+                ;;
+            --help|-h)
+                echo "Usage: show_os_age [--mode <mode>]"
+                return 0
+                ;;
+            *)
+                echo "Unknown option: $1"
+                return 1
+                ;;
+        esac
+    fi
 
-    age_seconds=$((time_curent - birth_root))
-    age_days=$((age_seconds / 86400))
-    age_years=$((age_days / 365))
-    age_years_weeks=$((age_days % 365 / 7))
-    age_years_days=$((age_days % 365 % 7))
+    case "$mode_switch" in
+        days|weeks|months)
+            ;;
+        "default")
+            mode_switch="weeks"
+            ;;
+        *)
+            echo "Error: Mode must be 'weeks' or 'months'." >&2
+            return 1
+            ;;
+    esac
+
+    local birth_root=$(stat -c %W /)
+    local time_curent=$(date +%s)
+
+    local age_seconds=$((time_curent - birth_root))
+    local age_days=$((age_seconds / 86400))
+    local age_years=$((age_days / 365))
+    local age_years_months=$((age_days % 365 / 30))
+    local age_years_weeks=$((age_days % 365 / 7))
+    local age_years_days=$((age_days % 365 % 7))
 
     # years
     if [ "$age_years" -eq "1" ]; then
@@ -55,6 +85,19 @@ show_os_age () {
         output_weeks="$age_years_weeks $noun_age_weeks,"
     fi
 
+    # months
+    if [ "$age_years_months" -eq "1" ]; then
+        noun_age_months="month"
+    else
+        noun_age_months="months"
+    fi
+    if [ "$age_years_months" -eq "0" ]; then
+        output_months=""
+    else
+        output_months="$age_years_months $noun_age_months"
+    fi
+
+
     # days
     if [ "$age_years_days" -eq "1" ]; then
         noun_age_days="day"
@@ -64,10 +107,20 @@ show_os_age () {
     if [ "$age_years_days" -eq "0" ]; then
         output_days=""
     else
-        output_days="$age_years_days $noun_age_days"
+        if [ "$mode_switch" = "days" ]; then
+            output_days="$age_days days"
+        elif [ "$mode_switch" = "weeks" ]; then
+            output_days="$age_years_days $noun_age_days"
+        fi
     fi
 
-    echo "$output_years $output_weeks $output_days ($age_days days)"
+    if [ "$mode_switch" = "days" ]; then
+        echo "$output_days"
+    elif [ "$mode_switch" = "weeks" ]; then
+        echo "$output_years $output_weeks $output_days ($age_days days)"
+    elif [ "$mode_switch" = "months" ]; then
+        echo "$output_years $output_months"
+    fi
 }
 
 rename_mp3_1 () {
